@@ -1,0 +1,72 @@
+package Yahoo;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+
+import java.util.Objects;
+
+public class DraftPage extends BasePage {
+
+    private static final By DRAFTS_BUTTON = By.cssSelector(
+            "[data-test-id='menu-list-item']:has(a[aria-label='Borradores'])");
+    private static final By DRAFT_ROWS = By.cssSelector(
+            "div[data-test-id='message-list-item']");
+    private static final By TEST_DRAFT_TITLE = By.cssSelector(
+            "span[data-test-id='compose-header-subject']");
+    private static final By RECIPIENT_LABELS = By.cssSelector(
+            "[data-test-id='pill-container'] [role='button'][aria-label]");
+    private static final By BODY_INPUT = By.cssSelector(
+            "div[data-test-id='rte'][contenteditable='true']");
+    private static final By SEND_BUTTON = By.ByXPath.xpath("//button[@data-test-id='compose-send-button' and @aria-disabled='false']");
+    private static final By SEND_CONFIRMATION =
+            By.cssSelector("div:has(> a[data-test-id='navigate-button'])");
+
+
+    public DraftPage(WebDriver driver) {
+        super(driver);
+    }
+
+
+    public void clickDraftButton() {
+        wait.until(ExpectedConditions.elementToBeClickable(DRAFTS_BUTTON)).click();
+    }
+    public boolean isDraftPresent(String subject) {
+        return wait.withMessage("Draft with subject '" + subject + "' was not found")
+                .until(browser -> browser.findElements(DRAFT_ROWS).stream()
+                        .filter(WebElement::isDisplayed)
+                        .anyMatch(row -> row.getText().contains(subject)));
+    }
+    public void clickOpenDraft(String subject) {
+        wait.until(browser -> Objects.requireNonNull(browser.findElements(DRAFT_ROWS).stream()
+                        .filter(WebElement::isDisplayed)
+                        .filter(row -> row.getText().contains(subject))
+                        .findFirst()
+                        .orElse(null)))
+                .click();
+    }
+
+    public boolean draftTitleMatch(String expectedTitle) {
+        wait.until(ExpectedConditions.textToBe(TEST_DRAFT_TITLE, expectedTitle));
+        return true;
+    }
+    public boolean recipientEmailMatch(String expectedEmail) {
+        return wait.until(browser -> browser.findElements(RECIPIENT_LABELS).stream()
+                .filter(WebElement::isDisplayed)
+                .anyMatch(label -> label.getAttribute("aria-label").contains(expectedEmail)));
+    }
+    public boolean emailContentMatch(String expectedContent) {
+        return wait.until(browser -> browser.findElements(BODY_INPUT).stream()
+                .filter(WebElement::isDisplayed)
+                .anyMatch(body -> body.getText().contains(expectedContent)));
+    }
+
+    public void clickSendButton() {
+        wait.until(ExpectedConditions.elementToBeClickable(SEND_BUTTON)).click();
+    }
+    public boolean isSendConfirmationDisplayed() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(SEND_CONFIRMATION)).isDisplayed();
+    }
+
+}
