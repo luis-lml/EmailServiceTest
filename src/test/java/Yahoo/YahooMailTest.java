@@ -1,6 +1,5 @@
 package Yahoo;
 
-import com.beust.jcommander.Parameter;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
@@ -22,7 +21,7 @@ public class YahooMailTest  {
     private WebDriver driver;
 
     @BeforeMethod
-    @Parameter(names = "browser")
+    @Parameters("browser")
     public void setUp(@Optional("firefox") String suiteBrowser) {
         String browser = System.getProperty("browser", suiteBrowser)
                 .trim()
