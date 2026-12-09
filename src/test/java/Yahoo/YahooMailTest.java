@@ -2,80 +2,10 @@ package Yahoo;
 
 import org.testng.annotations.*;
 
-import java.io.*;
-import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
 import static org.testng.Assert.assertTrue;
 
-public class YahooMailTest extends CommonConditions {
+public class YahooMailTest extends YahooLoginSupportTest {
 
-
-    private record UserCredentials(String username, String password) {
-        @Override
-        public String toString() {
-            return "valid-user";
-        }
-    }
-
-    @DataProvider(name = "validUsers")
-    public Object[][] validUsers() throws IOException {
-        return new Object[][] {{ readCredentials() }};
-    }
-    private UserCredentials readCredentials() throws IOException {
-        InputStream file = getClass().getResourceAsStream("/testdata/valid-user.csv");
-        if (file == null) {
-            throw new FileNotFoundException("No se encontró valid-user.csv");
-        }
-        Pattern format = Pattern.compile("(username|password)\\s*:\\s*\"(.+)\"");
-        Map<String, String> fields = new HashMap<>();
-
-        try (var reader = new BufferedReader(new InputStreamReader(file, StandardCharsets.UTF_8))) {
-            reader.lines().filter(line -> !line.isBlank())
-                    .forEach(line -> {
-                Matcher match = format.matcher(line.strip());
-                if (!match.matches()) {
-                    throw new IllegalArgumentException("Formato inválido en valid-user.csv");
-                }
-                if (fields.putIfAbsent(match.group(1), match.group(2)) != null) {
-                    throw new IllegalArgumentException("Campo duplicado: " + match.group(1));
-                }
-            });
-        }
-        if (fields.size() != 2) {
-            throw new IllegalArgumentException("Se requieren username y password");
-        }
-        return new UserCredentials(fields.get("username"), fields.get("password"));
-    }
-
-    private InboxPage loginToInbox(UserCredentials user) {
-        LoginPage loginPage = new LoginPage(driver);
-
-        assertTrue(loginPage.LoginHeaderDisplayed(), "Yahoo login header is not displayed");
-        assertTrue(loginPage.isUsernameInputDisplayed(), "Username input field is not present");
-
-        loginPage.enterUsername(user.username());
-        loginPage.clickNextButton();
-
-        loginPage.passwordHeaderDisplayed();
-        loginPage.enterPassword(user.password());
-        loginPage.clickPasswordNextButton();
-
-        loginPage.skipButtonDisplayed();
-        loginPage.clickSkipButton();
-
-        loginPage.mailLinkDisplayed();
-        loginPage.clickMailLink();
-        loginPage.switchToNewWindowIfOpened();
-
-        InboxPage inboxPage = new InboxPage(driver);
-        assertTrue(inboxPage.newMessageButtonDisplayed(), "Inbox did not open after login");
-
-        return inboxPage;
-    }
 
     @Test(dataProvider = "validUsers")
     public void testYahooLogin(UserCredentials user) {

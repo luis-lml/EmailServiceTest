@@ -90,4 +90,20 @@ public class LoginPage extends BasePage {
         });
     }
 
+    public void signIn(String username, String password) {
+        enterUsername(username);
+        clickNextButton();
+
+        passwordHeaderDisplayed();
+        enterPassword(password);
+        clickPasswordNextButton();
+    }
+
+    public InboxPage openInbox() {
+        clickSkipButton();
+        clickMailLink();
+        switchToNewWindowIfOpened();
+        return new InboxPage(driver);
+    }
+
 }
