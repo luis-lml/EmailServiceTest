@@ -1,57 +1,18 @@
 package Yahoo;
 
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.chrome.ChromeOptions;
-import org.openqa.selenium.firefox.FirefoxDriver;
-import org.openqa.selenium.firefox.FirefoxOptions;
 import org.testng.annotations.*;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static org.testng.Assert.assertTrue;
 
-public class YahooMailTest  {
-    private WebDriver driver;
+public class YahooMailTest extends CommonConditions {
 
-    @BeforeMethod
-    @Parameters("browser")
-    public void setUp(@Optional("firefox") String suiteBrowser) {
-        String browser = System.getProperty("browser", suiteBrowser)
-                .trim()
-                .toLowerCase(Locale.ROOT);
-
-        switch (browser) {
-            case "firefox" -> {
-                FirefoxOptions options = new FirefoxOptions();
-                options.addPreference("browser.privatebrowsing.autostart", true);
-                driver = new FirefoxDriver(options);
-            }
-            case "chrome" -> {
-                ChromeOptions options = new ChromeOptions();
-                options.addArguments("--incognito", "--force-renderer-accessibility");
-                driver = new ChromeDriver(options);
-            }
-            default -> throw new IllegalArgumentException(
-                    "Navegador desconocido. Usa chrome o firefox."
-            );
-        }
-        driver.get(LoginPage.LOGIN_URL);
-    }
-
-    @AfterMethod(alwaysRun = true)
-    public void tearDown() {
-        if (driver != null) {
-            driver.quit();
-            driver = null;
-        }
-    }
 
     private record UserCredentials(String username, String password) {
         @Override
