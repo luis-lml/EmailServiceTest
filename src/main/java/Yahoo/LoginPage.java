@@ -3,6 +3,7 @@ package Yahoo;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.WebElement;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -17,7 +18,7 @@ public class LoginPage extends BasePage {
     private static final By USERNAME_NEXT_BUTTON = By.cssSelector("button[name='signin'][type='submit']");
     //password input field, next button, password header
     private static final By passwordHeader = By.cssSelector("h1.font-title3");
-    private static final By PASSWORD_INPUT = By.cssSelector("#login-passwd");
+    private static final By PASSWORD_INPUT = By.cssSelector("input#login-passwd, input#login-password");
     private static final By PASSWORD_NEXT_BUTTON = By.cssSelector("button[name='validate'][type='submit']");
     private static final By SKIP_BUTTON =
             By.cssSelector("a[role='button'][data-ylk$='slk:later']");
@@ -93,17 +94,27 @@ public class LoginPage extends BasePage {
     public void signIn(String username, String password) {
         enterUsername(username);
         clickNextButton();
-
-        passwordHeaderDisplayed();
         enterPassword(password);
         clickPasswordNextButton();
     }
+    private boolean isVisible(By locator) {
+        return driver.findElements(locator).stream()
+                .anyMatch(WebElement::isDisplayed);
+    }
 
     public InboxPage openInbox() {
-        clickSkipButton();
-        clickMailLink();
-        switchToNewWindowIfOpened();
-        return new InboxPage(driver);
+        InboxPage inbox = new InboxPage(driver);
+        wait.until(browser ->
+                inbox.isInboxVisible() || isVisible(MAIL_LINK) || isVisible(SKIP_BUTTON));
+        if (!inbox.isInboxVisible() && !isVisible(MAIL_LINK)) {
+            clickSkipButton();
+            wait.until(browser -> inbox.isInboxVisible() || isVisible(MAIL_LINK));
+        }
+        if (!inbox.isInboxVisible()) {
+            clickMailLink();
+            switchToNewWindowIfOpened();
+        }
+        return inbox;
     }
 
 }
