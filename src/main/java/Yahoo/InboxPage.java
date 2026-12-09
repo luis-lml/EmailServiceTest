@@ -25,9 +25,12 @@ public class InboxPage extends BasePage {
     }
 
     //Actions & verifications
+    boolean isInboxVisible() {
+        return driver.findElements(NEW_MESSAGE_BUTTON).stream()
+                .anyMatch(WebElement::isDisplayed);
+    }
     public boolean newMessageButtonDisplayed() {
-        return wait.until(browser -> browser.findElements(NEW_MESSAGE_BUTTON).stream()
-                .anyMatch(WebElement::isDisplayed));
+        return wait.until(browser -> isInboxVisible());
     }
     public void clickNewMessageButton() {
         wait.until(browser -> browser.findElements(NEW_MESSAGE_BUTTON).stream()
