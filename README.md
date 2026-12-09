@@ -11,15 +11,36 @@ Yahoo Mail automation tests using Java, Selenium WebDriver, and TestNG.
 
 ## Test credentials
 
-The `DataProvider` loads credentials from `src/test/resources/testdata/valid-user.csv`.
-Use `valid-user.example.csv` as a template and create the local file in this format:
+Select the Yahoo test account with the Maven system property `-Denv`. The default is
+`dev`. The supported values are lowercase `dev` and `qa`. Both use the same Yahoo
+login URL.
 
-```text
-username: "your-test-account@example.com"
-password: "your-test-account-password"
+Create the UTF-8 properties file for the environment you want to run. Use the
+environment-specific keys below and replace the example values with your test
+credentials. Write the values without surrounding quotes because Java properties
+preserve those quotes as part of the value.
+
+**`src/test/resources/testdata/dev.properties`**
+
+```properties
+devdata.username=dev-account@example.com
+devdata.password=example-dev-password
 ```
 
-Do not commit real credentials to the repository or include them in test reports.
+**`src/test/resources/testdata/qa.properties`**
+
+```properties
+qadata.username=qa-account@example.com
+qadata.password=example-qa-password
+```
+
+The `validUsers` data provider calls `UserCreator.createValidUser()`.
+`UserCreator` asks `TestDataReader` for `username` and `password` and passes
+the resulting `Model.User` to the test. The reader adds the selected prefix
+(`devdata.` or `qadata.`) when looking up each key.
+
+Keep files containing real credentials out of Git. The current `.gitignore` does
+not cover these two properties files.
 
 ## How `testng.xml` works
 
@@ -39,7 +60,7 @@ selects Chrome instead.
 Run these commands from the project root:
 
 ```bash
-# Run the full suite defined in testng.xml
+# Run the tests discovered by Maven using the default dev account
 mvn test
 
 # Run each test individually (Firefox)
@@ -47,12 +68,15 @@ mvn -Dtest=YahooMailTest#testYahooLogin test
 mvn -Dtest=YahooMailTest#createNewEmailDraft test
 mvn -Dtest=YahooMailTest#sendEmailDraft test
 
-# Example: run one test with Chrome
-mvn -Dbrowser=chrome -Dtest=YahooMailTest#testYahooLogin test
+# Run the login test with the dev account in Firefox
+mvn -Denv=dev -Dbrowser=firefox '-Dtest=YahooMailTest#testYahooLogin' test
+
+# Run the same test with the QA account in Chrome
+mvn -Denv=qa -Dbrowser=chrome '-Dtest=YahooMailTest#testYahooLogin' test
 ```
 
 `sendEmailDraft` requires the test draft to already exist in the account. Run
-`createNewEmailDraft` before `sendEmailDraft` to avoid failures. Maven test results are written
+`createNewEmailDraft` in the same environment before `sendEmailDraft` to avoid failures. Maven test results are written
 to `target/surefire-reports/`.
 
 ## Important notes

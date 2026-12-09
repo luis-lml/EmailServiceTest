@@ -42,3 +42,7 @@ build/
 
 # Configuración local de IntelliJ
 /.idea/
+
+#testdata.properties
+/src/test/resources/testdata/dev.properties
+/src/test/resources/testdata/qa.properties
