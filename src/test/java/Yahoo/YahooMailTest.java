@@ -1,5 +1,8 @@
 package Yahoo;
 
+import Model.User;
+import Pages.DraftPage;
+import Pages.InboxPage;
 import org.testng.annotations.*;
 
 import static org.testng.Assert.assertTrue;
@@ -8,12 +11,13 @@ public class YahooMailTest extends YahooLoginSupportTest {
 
 
     @Test(dataProvider = "validUsers")
-    public void testYahooLogin(UserCredentials user) {
-        loginToInbox(user);
+    public void testYahooLogin(User user) {
+        InboxPage inboxPage = loginToInbox(user);
+        assertTrue(inboxPage.newMessageButtonDisplayed(), "Inbox did not open after login");
     }
 
     @Test(dataProvider = "validUsers")
-    public void createNewEmailDraft(UserCredentials user) {
+    public void createNewEmailDraft(User user) {
         InboxPage inboxPage = loginToInbox(user);
 
         inboxPage.clickNewMessageButton();
@@ -31,7 +35,7 @@ public class YahooMailTest extends YahooLoginSupportTest {
     }
 
     @Test(dataProvider = "validUsers")
-    public void sendEmailDraft(UserCredentials user) {
+    public void sendEmailDraft(User user) {
         InboxPage inboxPage = loginToInbox(user);
         assertTrue(inboxPage.newMessageButtonDisplayed(), "Inbox did not open after login");
 

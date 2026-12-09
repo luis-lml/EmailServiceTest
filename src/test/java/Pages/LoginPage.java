@@ -1,5 +1,6 @@
-package Yahoo;
+package Pages;
 
+import Model.User;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -10,7 +11,7 @@ import java.util.Set;
 
 public class LoginPage extends BasePage {
 
-    static final String LOGIN_URL = "https://login.yahoo.com/";
+    public static final String LOGIN_URL = "https://login.yahoo.com/";
     //Locators
     //username input field, next button, login header
     private static final By loginHeader = By.cssSelector("h1.font-title3");
@@ -91,12 +92,13 @@ public class LoginPage extends BasePage {
         });
     }
 
-    public void signIn(String username, String password) {
-        enterUsername(username);
+    public void signIn(User user) {
+        enterUsername(user.username());
         clickNextButton();
-        enterPassword(password);
+        enterPassword(user.password());
         clickPasswordNextButton();
     }
+
     private boolean isVisible(By locator) {
         return driver.findElements(locator).stream()
                 .anyMatch(WebElement::isDisplayed);
