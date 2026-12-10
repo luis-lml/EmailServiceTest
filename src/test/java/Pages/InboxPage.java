@@ -1,5 +1,6 @@
 package Pages;
 
+import Model.EmailMessage;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -9,9 +10,14 @@ public class InboxPage extends BasePage {
 
     //Locators
     private static final By NEW_MESSAGE_BUTTON = By.cssSelector(
+            "[data-test-id='left-rail-Compose'], " +
             "[data-test-id='left-rail-Compose-icon'], " +
+            "[data-test-id='compose-button'], " +
             "button[aria-label='New message'], " +
-            "[data-test-id='compose-button']");
+            "button[aria-label='Compose'], " +
+            "button[aria-label='Redactar'], " +
+            "button[title='Compose'], " +
+            "button[title='Redactar']");
     private static final By TO_INPUT = By.cssSelector("#message-to-field");
     private static final By SUBJECT_INPUT = By.cssSelector("#compose-subject-input");
     private static final By BODY_INPUT = By.cssSelector("div[data-test-id='rte'][contenteditable='true']");
@@ -33,11 +39,15 @@ public class InboxPage extends BasePage {
         return wait.until(browser -> isInboxVisible());
     }
     public void clickNewMessageButton() {
-        wait.until(browser -> browser.findElements(NEW_MESSAGE_BUTTON).stream()
-                .filter(WebElement::isDisplayed)
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException("New Message button not found"))
-        ).click();
+        WebElement button = wait
+                .withMessage("Button is not displayed or not enabled")
+                .until(browser -> browser.findElements(NEW_MESSAGE_BUTTON).stream()
+                        .filter(WebElement::isDisplayed)
+                        .filter(WebElement::isEnabled)
+                        .findFirst()
+                        .orElse(null));
+
+        button.click();
     }
     public boolean composeWindowDisplayed() {
         return wait.until(browser -> browser.findElements(TO_INPUT).stream()
@@ -63,6 +73,11 @@ public class InboxPage extends BasePage {
                 .findFirst()
                 .orElseThrow(() -> new RuntimeException("Body input field not found"))
         ).sendKeys(body);
+    }
+    public void fillMessage(EmailMessage message) {
+        enterRecipientEmail(message.recipient());
+        enterSubject(message.subject());
+        enterBody(message.body());
     }
     public void clickCloseAndSaveButton() {
         wait.until(browser -> browser.findElements(CLOSE_AND_SAVE_BUTTON).stream()
