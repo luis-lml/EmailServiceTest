@@ -24,6 +24,7 @@ public final class TestListeners implements ITestListener {
 
     @Override
     public void onTestStart(ITestResult result) {
+        LOG.info("Starting test: {}", result.getMethod().getQualifiedName());
     }
 
     @Override
