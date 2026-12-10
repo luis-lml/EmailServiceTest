@@ -1,12 +1,16 @@
 package Pages;
 
 import Model.EmailMessage;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 
 public class InboxPage extends BasePage {
+
+    private static final Logger LOG = LogManager.getLogger(InboxPage.class);
 
     //Locators
     private static final By NEW_MESSAGE_BUTTON = By.cssSelector(
@@ -36,9 +40,11 @@ public class InboxPage extends BasePage {
                 .anyMatch(WebElement::isDisplayed);
     }
     public boolean newMessageButtonDisplayed() {
+        LOG.debug("Checking compose button");
         return wait.until(browser -> isInboxVisible());
     }
     public void clickNewMessageButton() {
+        LOG.info("Opening message editor");
         WebElement button = wait
                 .withMessage("Button is not displayed or not enabled")
                 .until(browser -> browser.findElements(NEW_MESSAGE_BUTTON).stream()
@@ -50,10 +56,12 @@ public class InboxPage extends BasePage {
         button.click();
     }
     public boolean composeWindowDisplayed() {
+        LOG.debug("Checking message editor");
         return wait.until(browser -> browser.findElements(TO_INPUT).stream()
                 .anyMatch(WebElement::isDisplayed));
     }
     public void enterRecipientEmail(String recipientEmail) {
+        LOG.info("Entering recipient");
         wait.until(browser -> browser.findElements(TO_INPUT).stream()
                 .filter(WebElement::isDisplayed)
                 .findFirst()
@@ -61,6 +69,7 @@ public class InboxPage extends BasePage {
         ).sendKeys(recipientEmail);
     }
     public void enterSubject(String subject) {
+        LOG.info("Entering subject");
         wait.until(browser -> browser.findElements(SUBJECT_INPUT).stream()
                 .filter(WebElement::isDisplayed)
                 .findFirst()
@@ -68,6 +77,7 @@ public class InboxPage extends BasePage {
         ).sendKeys(subject);
     }
     public void enterBody(String body) {
+        LOG.info("Entering message body");
         wait.until(browser -> browser.findElements(BODY_INPUT).stream()
                 .filter(WebElement::isDisplayed)
                 .findFirst()
@@ -80,6 +90,7 @@ public class InboxPage extends BasePage {
         enterBody(message.body());
     }
     public void clickCloseAndSaveButton() {
+        LOG.info("Closing editor to save draft");
         wait.until(browser -> browser.findElements(CLOSE_AND_SAVE_BUTTON).stream()
                 .filter(WebElement::isDisplayed)
                 .findFirst()
@@ -87,6 +98,7 @@ public class InboxPage extends BasePage {
         ).click();
     }
     public boolean draftEditorClosed() {
+        LOG.debug("Checking that draft editor closed");
         return wait.until(ExpectedConditions.invisibilityOfElementLocated(TO_INPUT));
     }
 

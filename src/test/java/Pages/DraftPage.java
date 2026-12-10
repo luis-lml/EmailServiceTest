@@ -1,5 +1,7 @@
 package Pages;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -8,6 +10,8 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import java.util.Objects;
 
 public class DraftPage extends BasePage {
+
+    private static final Logger LOG = LogManager.getLogger(DraftPage.class);
 
     private static final By DRAFTS_BUTTON = By.cssSelector(
             "[data-test-id='menu-list-item']:has(a[aria-label='Borradores'])");
@@ -30,15 +34,18 @@ public class DraftPage extends BasePage {
 
 
     public void clickDraftButton() {
+        LOG.info("Opening drafts folder");
         wait.until(ExpectedConditions.elementToBeClickable(DRAFTS_BUTTON)).click();
     }
     public boolean isDraftPresent(String subject) {
+        LOG.debug("Looking for expected draft");
         return wait.withMessage("Draft with subject '" + subject + "' was not found")
                 .until(browser -> browser.findElements(DRAFT_ROWS).stream()
                         .filter(WebElement::isDisplayed)
                         .anyMatch(row -> row.getText().contains(subject)));
     }
     public void clickOpenDraft(String subject) {
+        LOG.info("Opening expected draft");
         WebElement draft = wait
                 .withMessage("Draft with subject '" + subject + "' was not found")
                 .until(browser -> browser.findElements(DRAFT_ROWS).stream()
@@ -50,24 +57,29 @@ public class DraftPage extends BasePage {
     }
 
     public boolean draftTitleMatch(String expectedTitle) {
+        LOG.debug("Checking draft subject");
         wait.until(ExpectedConditions.textToBe(TEST_DRAFT_TITLE, expectedTitle));
         return true;
     }
     public boolean recipientEmailMatch(String expectedEmail) {
+        LOG.debug("Checking draft recipient");
         return wait.until(browser -> browser.findElements(RECIPIENT_LABELS).stream()
                 .filter(WebElement::isDisplayed)
                 .anyMatch(label -> label.getAttribute("aria-label").contains(expectedEmail)));
     }
     public boolean emailContentMatch(String expectedContent) {
+        LOG.debug("Checking draft body");
         return wait.until(browser -> browser.findElements(BODY_INPUT).stream()
                 .filter(WebElement::isDisplayed)
                 .anyMatch(body -> body.getText().contains(expectedContent)));
     }
 
     public void clickSendButton() {
+        LOG.info("Sending draft");
         wait.until(ExpectedConditions.elementToBeClickable(SEND_BUTTON)).click();
     }
     public boolean isSendConfirmationDisplayed() {
+        LOG.debug("Checking send confirmation");
         return wait.until(ExpectedConditions.visibilityOfElementLocated(SEND_CONFIRMATION)).isDisplayed();
     }
 
