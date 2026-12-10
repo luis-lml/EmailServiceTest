@@ -39,12 +39,14 @@ public class DraftPage extends BasePage {
                         .anyMatch(row -> row.getText().contains(subject)));
     }
     public void clickOpenDraft(String subject) {
-        wait.until(browser -> Objects.requireNonNull(browser.findElements(DRAFT_ROWS).stream()
+        WebElement draft = wait
+                .withMessage("Draft with subject '" + subject + "' was not found")
+                .until(browser -> browser.findElements(DRAFT_ROWS).stream()
                         .filter(WebElement::isDisplayed)
                         .filter(row -> row.getText().contains(subject))
                         .findFirst()
-                        .orElse(null)))
-                .click();
+                        .orElse(null));
+        draft.click();
     }
 
     public boolean draftTitleMatch(String expectedTitle) {
