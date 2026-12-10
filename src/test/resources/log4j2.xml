@@ -1,16 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Configuration>
+    <Properties>
+        <Property name="logDir">target/logs</Property>
+        <Property name="logPattern">%d{yyyy-MM-dd HH:mm:ss.SSS} [%t] %-5level %logger{1} - %msg%n</Property>
+    </Properties>
+
     <Appenders>
         <Console name="Console" target="SYSTEM_OUT">
-            <PatternLayout pattern="%level %logger{1} - %msg%n"/>
+            <PatternLayout pattern="${logPattern}"/>
         </Console>
 
-        <File name="Results" fileName="target/logs/test-results.log">
-            <PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{1} - %msg%n"/>
-        </File>
+        <RollingFile name="Results"
+                     fileName="${logDir}/test-results.log"
+                     filePattern="${logDir}/test-results-%d{yyyy-MM-dd}.log">
+            <PatternLayout pattern="${logPattern}"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+            </Policies>
+        </RollingFile>
     </Appenders>
 
     <Loggers>
+        <Logger name="Pages" level="debug"/>
         <Logger name="Pages.CreateNewRepositoryPage" level="trace"/>
 
         <Root level="info">
