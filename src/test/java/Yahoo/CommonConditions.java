@@ -37,11 +37,17 @@ public abstract class CommonConditions {
             case "firefox" -> {
                 FirefoxOptions options = new FirefoxOptions();
                 options.addPreference("browser.privatebrowsing.autostart", true);
+                if (Boolean.getBoolean("headless")) {
+                    options.addArguments("-headless");
+                }
                 driver = new FirefoxDriver(options);
             }
             case "chrome" -> {
                 ChromeOptions options = new ChromeOptions();
                 options.addArguments("--incognito", "--force-renderer-accessibility");
+                if (Boolean.getBoolean("headless")) {
+                    options.addArguments("--headless");
+                }
                 driver = new ChromeDriver(options);
             }
             default -> throw new IllegalArgumentException(
