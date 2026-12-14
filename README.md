@@ -1,88 +1,124 @@
 # EmailServiceTest
 
-Yahoo Mail automation tests using Java, Selenium WebDriver, and TestNG.
+End-to-end tests for Yahoo Mail with Java 17, Selenium WebDriver, TestNG and Maven.
+Start with **Smoke** to check sign-in without creating or sending a message.
 
-## Requirements
+## What each test does
 
-- JDK 17 (the project compiles with `maven.compiler.source` and `target` set to 17).
-- Maven.
-- Firefox or Chrome. Selenium Manager locates or downloads the driver when needed.
-- A Yahoo test account.
+| Test method | Smoke | Regression | Effect on the test mailbox |
+| --- | --- | --- | --- |
+| `testYahooLogin` | Yes | Yes | Signs in and checks that the compose button is visible. |
+| `createNewEmailDraft` | No | Yes | Saves a new draft, verifies it appears in Drafts and leaves it there. |
+| `sendEmailDraft` | No | Yes | Creates its own draft, reopens it, checks the subject, recipient and body, sends it and verifies the confirmation. |
 
-## Test credentials
+Each draft gets a new UUID in its subject. Both draft tests can run alone, in either
+order or on a retry. Neither needs a pre-existing draft. A failed run may leave its
+own draft in the mailbox.
 
-Select the Yahoo test account with the Maven system property `-Denv`. The default is
-`dev`. The supported values are lowercase `dev` and `qa`. Both use the same Yahoo
-login URL.
+Regression, the root `testng.xml`, an unfiltered `mvn test` and
+the standalone send test all **send a real message** to `test@example.com`. Use a
+dedicated test account. A send confirmation does not verify delivery.
 
-Create the UTF-8 properties file for the environment you want to run. Use the
-environment-specific keys below and replace the example values with your test
-credentials. Write the values without surrounding quotes because Java properties
-preserve those quotes as part of the value.
+## Local setup
 
-**`src/test/resources/testdata/dev.properties`**
+Install JDK 17, Maven and Firefox or Chrome. Check `mvn -version` to confirm Maven
+uses Java 17. Selenium Manager resolves the browser driver. The first run may need
+network access to download it.
+
+Run the following commands from the repository root. Create the file for the
+environment you plan to use in `src/test/resources/testdata/`. Both profiles
+sign in at the same Yahoo URL. Each uses its own credential keys.
+
+**dev.properties**
 
 ```properties
 devdata.username=dev-account@example.com
-devdata.password=example-dev-password
+devdata.password=replace-me
 ```
 
-**`src/test/resources/testdata/qa.properties`**
+**qa.properties**
 
 ```properties
 qadata.username=qa-account@example.com
-qadata.password=example-qa-password
+qadata.password=replace-me
 ```
 
-The `validUsers` data provider calls `UserCreator.createValidUser()`.
-`UserCreator` asks `TestDataReader` for `username` and `password` and passes
-the resulting `Model.User` to the test. The reader adds the selected prefix
-(`devdata.` or `qadata.`) when looking up each key.
+Use UTF-8 and replace the placeholders. Git ignores both files. Keep credentials
+out of source control and command-line arguments. For an external file, set
+`YAHOO_TEST_DATA_FILE` to its absolute path. It takes precedence over the local
+classpath file and must contain the keys for the selected environment.
 
-Keep files containing real credentials out of Git. The current `.gitignore` does
-not cover these two properties files.
+## Run tests
 
-## How `testng.xml` works
-
-The `EmailServiceTestSuite` suite runs tests in parallel, with up to three tests at a time.
-The `browser` parameter selects Firefox by default. Each `<test>` block selects a method
-from `Yahoo.YahooMailTest`:
-
-- `testYahooLogin`: signs in and verifies that the inbox opens.
-- `createNewEmailDraft`: creates and verifies a draft.
-- `sendEmailDraft`: opens and sends the existing draft with the subject `Test Subject`.
-
-The XML browser setting is passed to `@BeforeMethod`; the Maven property `-Dbrowser=chrome`
-selects Chrome instead.
-
-## Running the tests
-
-Run these commands from the project root:
+| Setting | Values | Default |
+| --- | --- | --- |
+| `-Dbrowser` | `firefox`, `chrome` | `firefox` |
+| `-Denv` | `dev`, `qa` | `dev` |
+| `-Dheadless` | `true`, `false` | `false` locally, `true` on Jenkins |
 
 ```bash
-# Run the tests discovered by Maven using the default dev account
-mvn test
+# Compile without opening a browser
+mvn clean test-compile
 
-# Run each test individually (Firefox)
-mvn -Dtest=YahooMailTest#testYahooLogin test
-mvn -Dtest=YahooMailTest#createNewEmailDraft test
-mvn -Dtest=YahooMailTest#sendEmailDraft test
+# Smoke on Firefox with DEV
+mvn clean test -Dbrowser=firefox -Denv=dev \
+  -Dsurefire.suiteXmlFiles=src/test/resources/suites/smoketest.xml
 
-# Run the login test with the dev account in Firefox
-mvn -Denv=dev -Dbrowser=firefox '-Dtest=YahooMailTest#testYahooLogin' test
+# Login only on Chrome with QA
+mvn test -Dbrowser=chrome -Denv=qa -Dheadless=true '-Dtest=YahooMailTest#testYahooLogin'
 
-# Run the same test with the QA account in Chrome
-mvn -Denv=qa -Dbrowser=chrome '-Dtest=YahooMailTest#testYahooLogin' test
+# Create and verify one draft without sending
+mvn test '-Dtest=YahooMailTest#createNewEmailDraft'
 ```
 
-`sendEmailDraft` requires the test draft to already exist in the account. Run
-`createNewEmailDraft` in the same environment before `sendEmailDraft` to avoid failures. Maven test results are written
-to `target/surefire-reports/`.
+The following commands **send mail**. Each can run independently.
 
-## Important notes
+```bash
+# Create, verify and send a fresh draft
+mvn test '-Dtest=YahooMailTest#sendEmailDraft'
 
-The `sendEmailDraft` test depends on the draft already existing. Run `createNewEmailDraft`
-before `sendEmailDraft` to avoid test failures.
+# Run the three Regression scenarios
+mvn clean test -Dbrowser=chrome -Denv=qa \
+  -Dsurefire.suiteXmlFiles=src/test/resources/suites/regressiontest.xml
+```
 
-Currently, the test fails in browsers configured to use English. A file still needs to be
-created so the test can recognize the browser language and run correctly.
+The root `testng.xml` is an alternative suite with three parallel test blocks.
+Select it explicitly with `-Dsurefire.suiteXmlFiles=testng.xml`. The named Smoke
+and Regression suites are in `src/test/resources/suites/`.
+
+## Jenkins
+
+Configure a Pipeline job with **Pipeline script from SCM**, Git, the repository
+URL, branch `*/main` and script path `Jenkinsfile`. Configure the Jenkins tools
+`JDK17` and `Maven3`. The agent needs Git and the selected browser.
+
+Store the two properties files as Jenkins **Secret file** credentials.
+
+| ENVIRONMENT | Credential ID | File |
+| --- | --- | --- |
+| `dev` | `yahoo-dev-properties` | `dev.properties` |
+| `qa` | `yahoo-qa-properties` | `qa.properties` |
+
+The first run uses Firefox, DEV and Smoke. For later runs, choose **Build with
+Parameters** and set `BROWSER`, `ENVIRONMENT` and `SUITE` (`smoke` or `regression`).
+The pipeline performs a clean test compilation, binds the selected file to
+`YAHOO_TEST_DATA_FILE` for the TestNG stage and runs the suite headlessly. Jenkins
+queues concurrent builds of this job. Each build has a 15-minute timeout.
+
+## Results and troubleshooting
+
+| Evidence | Local path | Jenkins |
+| --- | --- | --- |
+| Test results | `target/surefire-reports/TEST-*.xml` | Build test report and job **Test Result Trend** |
+| Failure screenshots | `target/screenshots/*.png` | **Build Artifacts** when Selenium captured a screenshot |
+| Execution log | `target/logs/test-results.log` | **Console Output** |
+
+Log4j2 writes to the console and rotates the log file daily. The failure listener
+logs the exception and the screenshot path when a browser is available. Restrict
+access to reports and screenshots because they may show mailbox data.
+`mvn clean` removes previous local evidence under `target/`.
+
+For a missing credential key, check `-Denv` and its matching prefix. For a timeout,
+inspect the last logged page action and the screenshot. Headless runs request
+Spanish. The login check also accepts English, and the drafts locator recognizes
+both `Borradores` and `Drafts`.
