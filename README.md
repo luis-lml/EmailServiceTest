@@ -6,7 +6,6 @@ Start with **Smoke** to check sign-in without creating or sending a message.
 ## What each test does
 
 | Test method | Smoke | Regression | Effect on the test mailbox |
-| --- | --- | --- | --- |
 | `testYahooLogin` | Yes | Yes | Signs in and checks that the compose button is visible. |
 | `createNewEmailDraft` | No | Yes | Saves a new draft, verifies it appears in Drafts and leaves it there. |
 | `sendEmailDraft` | No | Yes | Creates its own draft, reopens it, checks the subject, recipient and body, sends it and verifies the confirmation. |
@@ -51,7 +50,6 @@ classpath file and must contain the keys for the selected environment.
 ## Run tests
 
 | Setting | Values | Default |
-| --- | --- | --- |
 | `-Dbrowser` | `firefox`, `chrome` | `firefox` |
 | `-Denv` | `dev`, `qa` | `dev` |
 | `-Dheadless` | `true`, `false` | `false` locally, `true` on Jenkins |
@@ -95,7 +93,6 @@ URL, branch `*/main` and script path `Jenkinsfile`. Configure the Jenkins tools
 Store the two properties files as Jenkins **Secret file** credentials.
 
 | ENVIRONMENT | Credential ID | File |
-| --- | --- | --- |
 | `dev` | `yahoo-dev-properties` | `dev.properties` |
 | `qa` | `yahoo-qa-properties` | `qa.properties` |
 
@@ -108,7 +105,6 @@ queues concurrent builds of this job. Each build has a 15-minute timeout.
 ## Results and troubleshooting
 
 | Evidence | Local path | Jenkins |
-| --- | --- | --- |
 | Test results | `target/surefire-reports/TEST-*.xml` | Build test report and job **Test Result Trend** |
 | Failure screenshots | `target/screenshots/*.png` | **Build Artifacts** when Selenium captured a screenshot |
 | Execution log | `target/logs/test-results.log` | **Console Output** |
