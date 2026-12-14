@@ -1,36 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
 
-<suite name="EmailServiceTestSuite" parallel="true" thread-count="3">
+<suite name="EmailServiceTestSuite">
+
     <parameter name="browser" value="firefox"/>
+    <parameter name="flow" value="regression"/>
 
-    <test name="Login en Yahoo Mail">
+    <test name="Yahoo Mail End-to-End Flow">
         <classes>
-            <class name="Yahoo.YahooMailTest">
-                <methods>
-                    <include name="testYahooLogin"/>
-                </methods>
-            </class>
-        </classes>
-    </test>
-
-    <test name="Crear borrador">
-        <classes>
-            <class name="Yahoo.YahooMailTest">
-                <methods>
-                    <include name="createNewEmailDraft"/>
-                </methods>
-            </class>
-        </classes>
-    </test>
-
-    <test name="Enviar borrador">
-        <classes>
-            <class name="Yahoo.YahooMailTest">
-                <methods>
-                    <include name="sendEmailDraft"/>
-                </methods>
-            </class>
+            <class name="Yahoo.YahooMailTest"/>
         </classes>
     </test>
 

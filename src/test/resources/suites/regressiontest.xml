@@ -2,15 +2,17 @@
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
 
 <suite name="Regression">
-    <test name="Flujo de Yahoo Mail" preserve-order="true">
+    <test name="Yahoo Mail End-to-End Flow">
+
+        <parameter name="flow" value="regression"/>
+
         <classes>
             <class name="Yahoo.YahooMailTest">
                 <methods>
-                    <include name="testYahooLogin"/>
-                    <include name="createNewEmailDraft"/>
-                    <include name="sendEmailDraft"/>
+                    <include name="testYahooMailFlow"/>
                 </methods>
             </class>
         </classes>
+
     </test>
 </suite>
