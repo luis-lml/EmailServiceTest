@@ -12,6 +12,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.util.Locale;
+import java.util.Map;
 
 @Listeners(TestListeners.class)
 public abstract class CommonConditions {
@@ -38,7 +39,8 @@ public abstract class CommonConditions {
                 FirefoxOptions options = new FirefoxOptions();
                 options.addPreference("browser.privatebrowsing.autostart", true);
                 if (Boolean.getBoolean("headless")) {
-                    options.addArguments("-headless");
+                    options.addArguments("-headless", "-width", "1600", "-height", "1000");
+                    options.addPreference("intl.accept_languages", "es-MX,es,en");
                 }
                 driver = new FirefoxDriver(options);
             }
@@ -46,7 +48,8 @@ public abstract class CommonConditions {
                 ChromeOptions options = new ChromeOptions();
                 options.addArguments("--incognito", "--force-renderer-accessibility");
                 if (Boolean.getBoolean("headless")) {
-                    options.addArguments("--headless");
+                    options.addArguments("--headless", "--window-size=1600,1000", "--lang=es-MX");
+                    options.setExperimentalOption("prefs", Map.of("intl.accept_languages", "es-MX,es,en"));
                 }
                 driver = new ChromeDriver(options);
             }
