@@ -7,14 +7,12 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 
-import java.util.Objects;
-
 public class DraftPage extends BasePage {
 
     private static final Logger LOG = LogManager.getLogger(DraftPage.class);
 
     private static final By DRAFTS_BUTTON = By.cssSelector(
-            "[data-test-id='menu-list-item']:has(a[aria-label='Borradores'])");
+            "[data-test-id='menu-list-item']:has(a[aria-label='Borradores'], a[aria-label='Drafts'])");
     private static final By DRAFT_ROWS = By.cssSelector(
             "div[data-test-id='message-list-item']");
     private static final By TEST_DRAFT_TITLE = By.cssSelector(
