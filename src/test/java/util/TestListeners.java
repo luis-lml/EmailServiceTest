@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 
+
 public final class TestListeners implements ITestListener {
 
     private static final Logger LOG = LogManager.getLogger(TestListeners.class);
@@ -24,16 +25,23 @@ public final class TestListeners implements ITestListener {
 
     @Override
     public void onTestStart(ITestResult result) {
-        LOG.info("Starting test: {}", result.getMethod().getQualifiedName());
+        LOG.info("Starting test: {}", result
+                .getMethod()
+                .getQualifiedName());
     }
 
     @Override
     public void onTestSuccess(ITestResult result) {
+        long duration = result.getEndMillis() - result.getStartMillis();
+        LOG.info("Test {} passed in {} ms", result
+                .getMethod()
+                .getQualifiedName(), duration);
     }
 
     @Override
     public void onTestFailure(ITestResult result) {
         String testName = result.getMethod().getQualifiedName();
+        LOG.error("Test {} failed", testName, result.getThrowable());
         if (result.getInstance() instanceof CommonConditions commonConditions) {
             createNewRepositoryPage.captureFailure(commonConditions.getDriver(), testName);
         }
@@ -41,14 +49,33 @@ public final class TestListeners implements ITestListener {
 
     @Override
     public void onTestSkipped(ITestResult result) {
+        LOG.warn("Test {} skipped", result
+                .getMethod()
+                .getQualifiedName(),
+                result.getThrowable());
+
     }
 
     @Override
     public void onTestFailedButWithinSuccessPercentage(ITestResult result) {
+        LOG.warn("Test {} failed but within success percentage", result
+                .getMethod()
+                .getQualifiedName());
     }
 
     @Override
     public void onFinish(ITestContext result) {
+        LOG.info("Finished test: {}", result
+                .getName());
+        LOG.info("Passed tests: {}", result
+                .getPassedTests()
+                .size());
+        LOG.info("Failed tests: {}", result
+                .getFailedTests()
+                .size());
+        LOG.info("Skipped tests: {}", result
+                .getSkippedTests()
+                .size());
     }
 
     public void saveScreenshot(ITestResult result) {
@@ -67,7 +94,9 @@ public final class TestListeners implements ITestListener {
 
     private String getCurrentTimeAsString() {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
-        return ZonedDateTime.now().format(formatter);
+        return ZonedDateTime
+                .now()
+                .format(formatter);
     }
 
 }

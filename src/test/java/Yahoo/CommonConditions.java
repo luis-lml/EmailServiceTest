@@ -8,6 +8,8 @@ import org.openqa.selenium.firefox.FirefoxDriver;
 import org.openqa.selenium.firefox.FirefoxOptions;
 import org.testng.annotations.*;
 import util.TestListeners;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.util.Locale;
 
@@ -15,6 +17,7 @@ import java.util.Locale;
 public abstract class CommonConditions {
 
     protected WebDriver driver;
+    private static final Logger LOG = LogManager.getLogger(CommonConditions.class);
 
     public WebDriver getDriver() {
         return driver;
@@ -26,6 +29,9 @@ public abstract class CommonConditions {
         String browser = System.getProperty("browser", suiteBrowser)
                 .trim()
                 .toLowerCase(Locale.ROOT);
+
+        LOG.info("Initializing browser: {}", browser);
+        LOG.info("Test environment: {}", System.getProperty("env", "dev"));
 
         switch (browser) {
             case "firefox" -> {
@@ -42,14 +48,22 @@ public abstract class CommonConditions {
                     "Navegador desconocido. Usa chrome o firefox."
             );
         }
+        LOG.info("Browser initialized successfully");
+        LOG.info("Navigating to: {}", LoginPage.LOGIN_URL);
+
         driver.get(LoginPage.LOGIN_URL);
     }
 
     @AfterMethod(alwaysRun = true)
     public void tearDown() {
         if (driver != null) {
-            driver.quit();
-            driver = null;
+            try {
+                LOG.info("Closing browser");
+                driver.quit();
+                LOG.info("Browser closed successfully");
+            } finally {
+                driver = null;
+            }
         }
     }
 }
