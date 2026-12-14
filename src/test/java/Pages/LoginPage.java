@@ -28,7 +28,9 @@ public class LoginPage extends BasePage {
     private static final By SKIP_BUTTON =
             By.cssSelector("a[role='button'][data-ylk$='slk:later']");
 
-    private static final By MAIL_LINK = By.cssSelector("a[aria-label='Revisar el correo']");
+    private static final By MAIL_LINK = By.cssSelector(
+            "a[aria-label='Revisar el correo'], a[aria-label='Check your mail'], " +
+            "a[href^='https://mail.yahoo.com/']");
 
     private String urlBeforeMailClick;
     private Set<String> handlesBeforeMailClick;
@@ -41,7 +43,9 @@ public class LoginPage extends BasePage {
     //username input field, next button, login header
     public boolean LoginHeaderDisplayed() {
         LOG.debug("Checking login header");
-        return wait.until(ExpectedConditions.textToBe(loginHeader, "Iniciar sesión en Yahoo"));
+        return wait.until(ExpectedConditions.or(
+                ExpectedConditions.textToBe(loginHeader, "Iniciar sesión en Yahoo"),
+                ExpectedConditions.textToBe(loginHeader, "Sign in to Yahoo")));
     }
     public void enterUsername(String username) {
         LOG.info("Entering username");
@@ -94,7 +98,10 @@ public class LoginPage extends BasePage {
         urlBeforeMailClick = driver.getCurrentUrl();
         handlesBeforeMailClick = new HashSet<>(driver.getWindowHandles());
 
-        wait.until(ExpectedConditions.elementToBeClickable(MAIL_LINK)).click();
+        wait.until(browser -> browser.findElements(MAIL_LINK).stream()
+                .filter(WebElement::isDisplayed)
+                .filter(WebElement::isEnabled)
+                .findFirst().orElse(null)).click();
     }
     public void switchToNewWindowIfOpened() {
         LOG.debug("Waiting for mail navigation");
