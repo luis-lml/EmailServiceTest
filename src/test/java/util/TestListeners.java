@@ -53,7 +53,6 @@ public final class TestListeners implements ITestListener {
                 .getMethod()
                 .getQualifiedName(),
                 result.getThrowable());
-
     }
 
     @Override
