@@ -7,6 +7,8 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 
+import java.util.List;
+
 public class DraftPage extends BasePage {
 
     private static final Logger LOG = LogManager.getLogger(DraftPage.class);
@@ -18,7 +20,8 @@ public class DraftPage extends BasePage {
     private static final By TEST_DRAFT_TITLE = By.cssSelector(
             "span[data-test-id='compose-header-subject']");
     private static final By RECIPIENT_LABELS = By.cssSelector(
-            "[data-test-id='pill-container'] [role='button'][aria-label]");
+            "[data-test-id='collapsed-recipient-container'] span[title], " +
+                    "[data-test-id='pill-container'] [role='button'][aria-label]");
     private static final By BODY_INPUT = By.cssSelector(
             "div[data-test-id='rte'][contenteditable='true']");
     private static final By SEND_BUTTON = By.ByXPath.xpath("//button[@data-test-id='compose-send-button' and @aria-disabled='false']");
@@ -61,9 +64,15 @@ public class DraftPage extends BasePage {
     }
     public boolean recipientEmailMatch(String expectedEmail) {
         LOG.debug("Checking draft recipient");
-        return wait.until(browser -> browser.findElements(RECIPIENT_LABELS).stream()
-                .filter(WebElement::isDisplayed)
-                .anyMatch(label -> label.getAttribute("aria-label").contains(expectedEmail)));
+
+        return wait
+                .withMessage("Expected recipient was not found in the draft")
+                .until(browser -> browser.findElements(RECIPIENT_LABELS)
+                        .stream()
+                        .filter(WebElement::isDisplayed)
+                        .map(WebElement::getText)
+                        .map(String::trim)
+                        .anyMatch(expectedEmail::equals));
     }
     public boolean emailContentMatch(String expectedContent) {
         LOG.debug("Checking draft body");
