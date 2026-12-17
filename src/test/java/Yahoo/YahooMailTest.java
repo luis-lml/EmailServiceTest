@@ -55,7 +55,7 @@ public class YahooMailTest extends YahooLoginSupportTest {
     }
 
     private DraftPage openDraftsFolder(EmailMessage message) {
-        DraftPage draftPage = new DraftPage(driver);
+        DraftPage draftPage = new DraftPage(getDriver());
         draftPage.clickDraftButton();
         assertTrue(draftPage.isDraftPresent(message.subject()),
                 "Draft email is not present in the drafts folder"

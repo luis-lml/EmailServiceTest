@@ -1,4 +1,4 @@
-package Pages;
+package service;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -11,10 +11,10 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-public final class CreateNewRepositoryPage {
+public final class ScreenShotService {
 
     private static final Logger LOG =
-            LogManager.getLogger(CreateNewRepositoryPage.class);
+            LogManager.getLogger(ScreenShotService.class);
 
     private static final Path SCREENSHOTS = Path.of("target", "screenshots");
 
