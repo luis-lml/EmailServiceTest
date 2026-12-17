@@ -1,27 +1,19 @@
 package util;
 
-import Pages.CreateNewRepositoryPage;
-import Yahoo.CommonConditions;
-import org.apache.commons.io.FileUtils;
-import org.openqa.selenium.OutputType;
-import org.openqa.selenium.TakesScreenshot;
+import service.ScreenShotService;
 import org.testng.ITestContext;
 import org.testng.ITestListener;
 import org.testng.ITestResult;
+import driver.DriverProvider;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-
-import java.io.File;
-import java.io.IOException;
-import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
 
 
 public final class TestListeners implements ITestListener {
 
     private static final Logger LOG = LogManager.getLogger(TestListeners.class);
-    private final CreateNewRepositoryPage createNewRepositoryPage = new CreateNewRepositoryPage();
+    private final ScreenShotService screenShotService = new ScreenShotService();
 
     @Override
     public void onTestStart(ITestResult result) {
@@ -42,8 +34,16 @@ public final class TestListeners implements ITestListener {
     public void onTestFailure(ITestResult result) {
         String testName = result.getMethod().getQualifiedName();
         LOG.error("Test {} failed", testName, result.getThrowable());
-        if (result.getInstance() instanceof CommonConditions commonConditions) {
-            createNewRepositoryPage.captureFailure(commonConditions.getDriver(), testName);
+
+        if (result.getInstance() instanceof DriverProvider provider) {
+            try {
+                screenShotService.captureFailure(
+                        provider.getDriver(),
+                        testName);
+            } catch (IllegalStateException exception) {
+                LOG.warn("WebDriver unavailable for screenshot: {}",
+                        testName, exception);
+            }
         }
     }
 
@@ -76,26 +76,4 @@ public final class TestListeners implements ITestListener {
                 .getSkippedTests()
                 .size());
     }
-
-    public void saveScreenshot(ITestResult result) {
-        File screenCapture = ((TakesScreenshot) result
-                .getTestContext()
-                .getAttribute("driver"))
-                .getScreenshotAs(OutputType.FILE);
-        try {
-            FileUtils.copyFile(screenCapture, new File(
-                    "target/screenshots/"
-                            + result.getName() + "_" + getCurrentTimeAsString() + ".png"));
-        } catch (IOException e) {
-            LOG.error("Failed to copy screenshot: {}", e.getLocalizedMessage());
-        }
-    }
-
-    private String getCurrentTimeAsString() {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
-        return ZonedDateTime
-                .now()
-                .format(formatter);
-    }
-
 }
