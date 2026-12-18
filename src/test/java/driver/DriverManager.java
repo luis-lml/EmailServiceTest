@@ -1,5 +1,6 @@
 package driver;
 
+import decorator.LoggingWebDriverDecorator;
 import org.openqa.selenium.WebDriver;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -22,15 +23,31 @@ public final class DriverManager {
 
     public void initializeDriver(String browser) {
         if (driver.get() != null) {
-            throw new IllegalStateException("WebDriver is already initialized for this thread.");
+            throw new IllegalStateException(
+                    "WebDriver is already initialized for this thread."
+            );
         }
         DriverFactory factory = DriverFactoryProvider.getFactory(browser);
 
-        LOG.info("Using driver factory: " + factory.getClass().getSimpleName());
+        LOG.info("Using driver factory: {}",
+                factory.getClass().getSimpleName());
 
-        WebDriver webDriver = factory.createDriver();
-        driver.set(webDriver);
+        WebDriver originalDriver = factory.createDriver();
+        try {
+            LoggingWebDriverDecorator decorator =
+                    new LoggingWebDriverDecorator();
+            WebDriver decoratedDriver = decorator.decorate(originalDriver);
+            driver.set(decoratedDriver);
 
+        } catch (RuntimeException exception) {
+            try {
+                originalDriver.quit();
+            } catch (RuntimeException cleanupError) {
+                exception.addSuppressed(cleanupError);
+            }
+            throw exception;
+        }
+        LOG.info("WebDriver decorated successfully");
         LOG.info("Browser initialized successfully");
     }
 

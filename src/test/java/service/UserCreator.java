@@ -6,15 +6,16 @@ import java.io.IOException;
 
 public final class UserCreator {
 
-    private UserCreator() {
+    private final TestDataProvider provider;
+
+    public UserCreator(TestDataProvider provider) {
+        this.provider = provider;
     }
 
-    public static User createValidUser() throws IOException {
-        TestDataReader reader = new TestDataReader();
-
+    public User createValidUser() {
         return new User(
-                reader.getTestData("username"),
-                reader.getTestData("password")
+                provider.getTestData("username"),
+                provider.getTestData("password")
         );
     }
 }

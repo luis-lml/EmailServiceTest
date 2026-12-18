@@ -117,10 +117,14 @@ public class LoginPage extends BasePage {
     }
 
     public void signIn(User user) {
+        LOG.info("Starting Yahoo auth");
+
         enterUsername(user.username());
         clickNextButton();
         enterPassword(user.password());
         clickPasswordNextButton();
+
+        LOG.info("Credentials submitted");
     }
 
     private boolean isVisible(By locator) {

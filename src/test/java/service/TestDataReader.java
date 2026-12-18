@@ -8,7 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 
-public final class TestDataReader {
+public final class TestDataReader implements TestDataProvider {
     private final Properties properties = new Properties();
     private final String env;
 
