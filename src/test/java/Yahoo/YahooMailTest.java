@@ -1,5 +1,6 @@
 package Yahoo;
 
+import provider.UserDataProvider;
 import Model.EmailMessage;
 import Model.User;
 import Pages.DraftPage;
@@ -12,13 +13,17 @@ import static org.testng.Assert.assertTrue;
 
 public class YahooMailTest extends YahooLoginSupportTest {
 
-    @Test(dataProvider = "validUsers")
+    @Test(
+            dataProvider = "validUsers",
+            dataProviderClass = UserDataProvider.class)
     public void testYahooLogin(User user) {
         InboxPage inboxPage = loginToInbox(user);
         assertTrue(inboxPage.newMessageButtonDisplayed(), "Inbox did not open after login");
     }
 
-    @Test(dataProvider = "validUsers")
+    @Test(
+            dataProvider = "validUsers",
+            dataProviderClass = UserDataProvider.class)
     public void testYahooMailFlow(User user, ITestContext context) {
         String flow = context.getCurrentXmlTest().getParameter("flow");
 

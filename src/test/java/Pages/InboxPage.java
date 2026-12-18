@@ -85,6 +85,8 @@ public class InboxPage extends BasePage {
         ).sendKeys(body);
     }
     public void fillMessage(EmailMessage message) {
+        LOG.info("Filling email message");
+
         enterRecipientEmail(message.recipient());
         enterSubject(message.subject());
         enterBody(message.body());

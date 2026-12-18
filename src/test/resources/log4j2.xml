@@ -3,10 +3,14 @@
     <Properties>
         <Property name="logDir">target/logs</Property>
         <Property name="logPattern">%d{yyyy-MM-dd HH:mm:ss.SSS} [%t] %-5level %logger{1} - %msg%n</Property>
+        <Property name="consoleLevel">${sys:consoleLevel:-INFO}</Property>
     </Properties>
 
     <Appenders>
         <Console name="Console" target="SYSTEM_OUT">
+            <ThresholdFilter level="${consoleLevel}"
+                             onMatch="ACCEPT"
+                             onMismatch="DENY"/>
             <PatternLayout pattern="${logPattern}"/>
         </Console>
 
@@ -23,6 +27,7 @@
     <Loggers>
         <Logger name="Pages" level="debug"/>
         <Logger name="service.ScreenShotService" level="trace"/>
+        <Logger name="decorator" level="debug"/>
 
         <Root level="info">
             <AppenderRef ref="Console"/>
